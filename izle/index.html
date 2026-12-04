@@ -16,6 +16,9 @@
   var q = new URLSearchParams(location.search);
   if(ios && ig && !q.has('ext')){
     var self = location.origin + location.pathname + '?' + (q.toString() ? q.toString() + '&' : '') + 'ext=1';
+    // deneme (ios=yt): Safari'deki ara sayfa yerine doğrudan YouTube linki; iOS bunu YouTube uygulamasında açabilir
+    var vid = q.get('v') || '';
+    if(q.get('ios') === 'yt' && /^[\w-]{11}$/.test(vid)) self = 'https://www.youtube.com/watch?v=' + vid;
     var m = document.createElement('meta');
     m.httpEquiv = 'refresh';
     m.content = '0;url=instagram://extbrowser/?url=' + encodeURIComponent(self);
@@ -108,6 +111,7 @@
     var igNoExt = /Instagram/i.test(ua) && !q.has('ext');
     if(igNoExt){
       var self = location.origin + location.pathname + '?' + q.toString() + (q.toString() ? '&' : '') + 'ext=1';
+      if(q.get('ios') === 'yt' && ok) self = web;   // deneme: doğrudan YouTube
       btn.href = 'instagram://extbrowser/?url=' + encodeURIComponent(self);
     } else {
       btn.href = web;
