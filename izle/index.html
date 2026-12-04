@@ -89,12 +89,18 @@
   }
 
   if(android){
-    // Android: doğrudan YouTube uygulamasını hedefleyen intent; uygulama yoksa web sayfası
-    var path = web.replace(/^https:\/\//, '');
-    var intent = 'intent://' + path + '#Intent;scheme=https;package=com.google.android.youtube;' +
-                 'S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
-    btn.href = intent;
-    setTimeout(function(){ location.href = intent; }, 120);
+    // Android: doğrudan YouTube uygulamasını hedefleyen intent; uygulama yoksa web sayfası.
+    // Her seferinde linke farklı bir ek (sk=) konur: aynı link ikinci kez gelirse Android
+    // açık YouTube'u sadece öne getirip videoya gitmiyor.
+    var n = 0;
+    var intent = function(){
+      var u = ok ? web + '&sk=' + Date.now().toString(36) + (++n) : web;
+      return 'intent://' + u.replace(/^https:\/\//, '') + '#Intent;scheme=https;package=com.google.android.youtube;' +
+             'S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+    };
+    btn.href = intent();
+    btn.addEventListener('click', function(e){ e.preventDefault(); location.href = intent(); });
+    setTimeout(function(){ location.href = intent(); }, 120);
     setTimeout(settle, 1800);
   } else if(ios){
     // iPhone: Instagram ise üstteki meta refresh Safari'ye geçirir; Safari'de youtube.com linkine
