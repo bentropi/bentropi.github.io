@@ -9,11 +9,19 @@
 <script>
 // Instagram'ın iPhone tarayıcısı: betikle yönlendirmeyi yok sayıyor ama "meta refresh"e uyuyor.
 // Bu yüzden iPhone + Instagram'da, sayfa çizilmeden önce Instagram'ın "dışarıda aç" adresine meta refresh eklenir.
+// Sayaç (StoryKes İstatistik ekranı okur): video başına a = Android açılış, i = iPhone açılış,
+// y = iPhone'da YouTube'a geçen. Kişisel bilgi gönderilmez, sadece sayı artar.
+window.__hit = function(k){
+  var v = new URLSearchParams(location.search).get('v') || '';
+  if(!/^[\w-]{11}$/.test(v)) return;
+  try{ fetch('https://abacus.jasoncameron.dev/hit/bentropi-storykes/' + v + '-' + k, {keepalive: true}); }catch(e){}
+};
 (function(){
   var ua = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/i.test(ua);
   var ig = /Instagram/i.test(ua);
   var q = new URLSearchParams(location.search);
+  if(ios && !q.has('ext')) window.__hit('i');   // iPhone açılışı bir kez sayılır (Safari'ye geçişte tekrar sayılmaz)
   if(ios && ig && !q.has('ext')){
     var self = location.origin + location.pathname + '?' + (q.toString() ? q.toString() + '&' : '') + 'ext=1';
     // deneme (ios=yt): Safari'deki ara sayfa yerine doğrudan YouTube linki; iOS bunu YouTube uygulamasında açabilir
@@ -92,6 +100,7 @@
   }
 
   if(android){
+    window.__hit('a');
     // Android: doğrudan YouTube uygulamasını hedefleyen intent; uygulama yoksa web sayfası.
     // Her seferinde linke farklı bir ek (sk=) konur: aynı link ikinci kez gelirse Android
     // açık YouTube'u sadece öne getirip videoya gitmiyor.
@@ -118,7 +127,7 @@
       var m = 0;
       var fresh = function(){ return ok ? web + '&sk=' + Date.now().toString(36) + (++m) : web; };
       btn.href = fresh();
-      btn.addEventListener('click', function(){ btn.href = fresh(); });
+      btn.addEventListener('click', function(){ btn.href = fresh(); window.__hit('y'); });
     }
     setTimeout(settle, igNoExt ? 1800 : 300);
   } else {
