@@ -114,7 +114,11 @@
       if(q.get('ios') === 'yt' && ok) self = web;   // deneme: doğrudan YouTube
       btn.href = 'instagram://extbrowser/?url=' + encodeURIComponent(self);
     } else {
-      btn.href = web;
+      // Safari: her dokunuşta farklı link (aynı link ikinci kez gelince YouTube videoya gitmiyor)
+      var m = 0;
+      var fresh = function(){ return ok ? web + '&sk=' + Date.now().toString(36) + (++m) : web; };
+      btn.href = fresh();
+      btn.addEventListener('click', function(){ btn.href = fresh(); });
     }
     setTimeout(settle, igNoExt ? 1800 : 300);
   } else {
